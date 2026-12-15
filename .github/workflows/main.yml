@@ -19,17 +19,25 @@ jobs:
     name: Build Windows x64
     runs-on: windows-latest
     permissions:
-      contents: write   # cần quyền này để tạo Release khi push tag
+      contents: write
 
     steps:
       - name: Lấy mã nguồn
         uses: actions/checkout@v4
 
-      - name: Cài Go (đúng phiên bản trong go.mod)
+      - name: Cài Go 1.25 (hard-code)
         uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version: '1.25'
           cache: true
+          check-latest: true
+
+      - name: Xác nhận phiên bản Go
+        shell: pwsh
+        run: |
+          go version
+          $ver = go version
+          if ($ver -notlike "*1.25*") { throw "Go version khong dung: $ver" }
 
       # FFmpeg ~105MB không nằm trong mã nguồn (vượt giới hạn 100MB của GitHub),
       # CI tự tải bản essentials 8.0 chính xác như bản nhúng trong exe.
@@ -45,6 +53,12 @@ jobs:
           if ($size -lt 90MB) { throw "Tai FFmpeg that bai (kich thuoc $size byte qua nho)" }
           Write-Host "FFmpeg OK: $size byte"
 
+      - name: Tải dependencies
+        shell: pwsh
+        run: |
+          go mod tidy
+          go mod download
+
       - name: Kiểm tra mã nguồn (go vet)
         shell: pwsh
         run: go vet ./...
@@ -55,7 +69,6 @@ jobs:
           go install github.com/wailsapp/wails/v2/cmd/wails@v2.16.0
           "$env:USERPROFILE\go\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
 
-      # -s: bỏ qua bước build frontend (frontend/dist đã có sẵn trong mã nguồn)
       - name: Build exe (windows/amd64)
         shell: pwsh
         run: wails build -platform windows/amd64 -s
@@ -79,7 +92,6 @@ jobs:
           "$hash  VKSeditorPro-$ver-win64.zip" | Out-File -FilePath "SHA256SUMS.txt" -Encoding ascii
           Get-Content SHA256SUMS.txt
 
-      # Mọi lần chạy đều tải được exe ở mục Artifacts của lần chạy đó
       - name: Tải lên artifact
         uses: actions/upload-artifact@v4
         with:
@@ -89,7 +101,6 @@ jobs:
             SHA256SUMS.txt
           if-no-files-found: error
 
-      # Chỉ khi push tag v... : tạo Release và đính kèm exe để mọi người tải
       - name: Tạo GitHub Release (khi push tag v*)
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
