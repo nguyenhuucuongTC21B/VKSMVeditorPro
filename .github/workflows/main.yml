@@ -2,7 +2,7 @@ name: Build Windows EXE (VKSMVeditorPro)
 
 # Build tự động khi:
 #  - push code lên bất kỳ nhánh nào (main, master, hoặc nhánh nâng cấp mới)
-#  - push một tag dạng v1.2.0 (sẽ tạo GitHub Release kèm file exe)
+#  - push một tag dạng v1.22 (sẽ tạo GitHub Release kèm file exe)
 #  - hoặc bấm nút "Run workflow" trong tab Actions
 on:
   push:
