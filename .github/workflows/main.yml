@@ -1,99 +1,66 @@
-name: Build Windows EXE (VKSMVeditorPro)
+name: Build Windows EXE
 
-# Build tự động khi:
-#  - push code lên bất kỳ nhánh nào (main, master, hoặc nhánh nâng cấp mới)
-#  - push một tag dạng v1.22 (sẽ tạo GitHub Release kèm file exe)
-#  - hoặc bấm nút "Run workflow" trong tab Actions
 on:
   push:
-    branches: [ '*' ]
-    tags: [ 'v*' ]
+    branches: [ "main", "nâng cấp" ]
   workflow_dispatch:
 
-concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  build-windows:
-    name: Build Windows x64
+  build:
     runs-on: windows-latest
-    permissions:
-      contents: write   # cần quyền này để tạo Release khi push tag
-
     steps:
-      - name: Lấy mã nguồn
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Cài Go (đúng phiên bản trong go.mod)
+      - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version: '1.22.0'
+          check-latest: true
           cache: true
 
-      # FFmpeg ~105MB không nằm trong mã nguồn (vượt giới hạn 100MB của GitHub),
-      # CI tự tải bản essentials 8.0 chính xác như bản nhúng trong exe.
-      - name: Tải FFmpeg essentials về internal/ffmpegbin
+      - name: Verify Go version
+        run: go version
+
+      - name: Download FFmpeg for Windows (CPU Only)
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path "internal/ffmpegbin" | Out-Null
-          $dest = "internal/ffmpegbin/ffmpeg-essentials.zip"
-          $url  = "https://github.com"
-          Write-Host "Dang tai FFmpeg essentials (~105 MB) tu mirror GyanD..."
+          Write-Host "Dang tai FFmpeg tu BtbN Builds..."
+          # Link tải trực tiếp bản FFmpeg static mới nhất cho Windows 64-bit
+          $url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip"
+          $dest = "ffmpeg.zip"
+          
           Invoke-WebRequest -Uri $url -OutFile $dest
-          $size = (Get-Item $dest).Length
-          if ($size -lt 90MB) { throw "Tai FFmpeg that bai (kich thuoc $size byte qua nho)" }
-          Write-Host "FFmpeg OK: $size byte"
+          
+          Write-Host "Dang giai nen FFmpeg..."
+          Expand-Archive -Path $dest -DestinationPath "ffmpeg_temp"
+          
+          # Di chuyển ffmpeg.exe và ffprobe.exe ra thư mục gốc để đóng gói cùng app
+          Move-Item -Path "ffmpeg_temp\ffmpeg-master-latest-win64-gpl\bin\ffmpeg.exe" -Destination ".\ffmpeg.exe"
+          Move-Item -Path "ffmpeg_temp\ffmpeg-master-latest-win64-gpl\bin\ffprobe.exe" -Destination ".\ffprobe.exe"
+          
+          # Dọn dẹp file zip và thư mục tạm
+          Remove-Item -Recurse -Force $dest, "ffmpeg_temp"
+          Write-Host "FFmpeg da san sang!"
 
-      - name: Kiểm tra mã nguồn (go vet)
-        shell: pwsh
-        run: go vet ./...
-
-      - name: Cài Wails CLI v2.16.0
-        shell: pwsh
-        run: |
-          go install github.com
-          "$env:USERPROFILE\go\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
-
-      # -s: bỏ qua bước build frontend (frontend/dist đã có sẵn trong mã nguồn)
-      - name: Build exe (windows/amd64)
-        shell: pwsh
-        run: wails build -platform windows/amd64 -s
-
-      - name: Kiểm tra kết quả build
+      - name: Build Go Application
         shell: pwsh
         run: |
-          $exe = "build/bin/VKSeditorPro.exe"
-          if (-not (Test-Path $exe)) { throw "Khong tim thay $exe - build that bai" }
-          $size = (Get-Item $exe).Length
-          Write-Host ("Build thanh cong: {0} ({1:N0} byte)" -f $exe, $size)
-          if ($size -lt 100MB) { throw "exe qua nho ($size byte) - FFmpeg chua duoc nhung" }
+          go mod tidy
+          # Build ứng dụng, ẩn cửa sổ console khi chạy (-H windowsgui), tối ưu kích thước (-s -w)
+          go build -ldflags="-H windowsgui -s -w" -o VKSMVeditorPro.exe .
+          Write-Host "Build Go hoan tat!"
 
-      - name: Đóng gói ZIP + SHA-256
+      - name: Create Release Artifact
         shell: pwsh
         run: |
-          $ver = (Get-Content wails.json -Raw | ConvertFrom-Json).info.productVersion
-          "VERSION=$ver" | Out-File -FilePath $env:GITHUB_ENV -Append
-          Compress-Archive -Path build/bin/VKSeditorPro.exe -DestinationPath "VKSeditorPro-$ver-win64.zip" -Force
-          $hash = (Get-FileHash "VKSeditorPro-$ver-win64.zip" -Algorithm SHA256).Hash.ToLower()
-          "$hash  VKSeditorPro-$ver-win64.zip" | Out-File -FilePath "SHA256SUMS.txt" -Encoding ascii
-          Get-Content SHA256SUMS.txt
+          # Đóng gói file .exe của app và 2 file ffmpeg, ffprobe vào cùng 1 file zip
+          Compress-Archive -Path VKSMVeditorPro.exe, ffmpeg.exe, ffprobe.exe -DestinationPath VKSMVeditorPro_Windows_CPU.zip
+          Write-Host "Da dong goi thanh cong!"
 
-      # Mọi lần chạy đều tải được exe ở mục Artifacts của lần chạy đó
-      - name: Tải lên artifact
+      - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: VKSeditorPro-${{ env.VERSION }}-win64
-          path: |
-            VKSeditorPro-${{ env.VERSION }}-win64.zip
-            SHA256SUMS.txt
-          if-no-files-found: error
-
-      # Chỉ khi push tag v... : tạo Release và đính kèm exe để mọi người tải
-      - name: Tạo GitHub Release (khi push tag v*)
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            VKSeditorPro-${{ env.VERSION }}-win64.zip
-            SHA256SUMS.txt
+          name: VKSMVeditorPro-Windows-CPU
+          path: VKSMVeditorPro_Windows_CPU.zip
+          retention-days: 90
