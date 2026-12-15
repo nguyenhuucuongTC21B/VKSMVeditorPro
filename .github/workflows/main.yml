@@ -1,9 +1,5 @@
 name: Build Windows EXE (VKSMVeditorPro)
 
-# Build tự động khi:
-#  - push code lên nhánh main/master/nâng cấp
-#  - push một tag dạng v1.2.0 (sẽ tạo GitHub Release kèm file exe)
-#  - hoặc bấm nút "Run workflow" trong tab Actions
 on:
   push:
     branches: [ main, master, nâng cấp ]
@@ -25,22 +21,17 @@ jobs:
       - name: Lấy mã nguồn
         uses: actions/checkout@v4
 
-      - name: Cài Go 1.25 (hard-code)
+      - name: Cài Go (tự động đọc từ go.mod)
         uses: actions/setup-go@v5
         with:
-          go-version: '1.25'
+          go-version-file: go.mod
           cache: true
           check-latest: true
 
-      - name: Xác nhận phiên bản Go
+      - name: In phiên bản Go
         shell: pwsh
-        run: |
-          go version
-          $ver = go version
-          if ($ver -notlike "*1.25*") { throw "Go version khong dung: $ver" }
+        run: go version
 
-      # FFmpeg ~105MB không nằm trong mã nguồn (vượt giới hạn 100MB của GitHub),
-      # CI tự tải bản essentials 8.0 chính xác như bản nhúng trong exe.
       - name: Tải FFmpeg essentials về internal/ffmpegbin
         shell: pwsh
         run: |
