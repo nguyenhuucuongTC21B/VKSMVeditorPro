@@ -1,31 +1,32 @@
 package main
 
 import (
-        "context"
-        "crypto/sha1"
-        "encoding/hex"
-        "encoding/json"
-        "errors"
-        "fmt"
-        "math"
-        "os"
-        "os/exec"
-        "path/filepath"
-        "runtime"
-        "strconv"
-        "strings"
-        "sync"
-        "time"
+	"context"
+	"crypto/sha1"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"math"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
 
-        "github.com/wailsapp/wails/v2/pkg/options"
-        wruntime "github.com/wailsapp/wails/v2/pkg/runtime"
+	"github.com/wailsapp/wails/v2/pkg/options"
+	wruntime "github.com/wailsapp/wails/v2/pkg/runtime"
 
-        "vkseditorpro/internal/applog"
-        "vkseditorpro/internal/engine"
-        "vkseditorpro/internal/executil"
-        "vkseditorpro/internal/ffmpegbin"
-        "vkseditorpro/internal/media"
-        "vkseditorpro/internal/project"
+	"vkseditorpro/internal/applog"
+	"vkseditorpro/internal/engine"
+	"vkseditorpro/internal/executil"
+	"vkseditorpro/internal/ffmpegbin"
+	"vkseditorpro/internal/media"
+	"vkseditorpro/internal/project"
+	"vkseditorpro/internal/transitions"
 )
 
 // App là cầu nối giữa giao diện (WebView) và backend Go.
@@ -960,29 +961,9 @@ type TransInfo struct {
         Name string `json:"name"`
 }
 
-// ListTransitions trả danh sách chuyển cảnh hỗ trợ (tiếng Việt).
+// ListTransitions trả danh sách 62 chuyển cảnh hỗ trợ (tiếng Việt).
 func (a *App) ListTransitions() []TransInfo {
-        list := []TransInfo{
-                {Type: "none", Name: "— Không có —"},
-                {Type: string(project.TransCrossfade), Name: "Hòa mềm (Crossfade)"},
-                {Type: string(project.TransDissolve), Name: "Tan biến (Dissolve)"},
-                {Type: string(project.TransFadeThroughBlk), Name: "Qua đen (Fade qua đen)"},
-                {Type: string(project.TransWipeLeft), Name: "Trượt khoá — sang trái"},
-                {Type: string(project.TransWipeRight), Name: "Trượt khoá — sang phải"},
-                {Type: string(project.TransWipeUp), Name: "Trượt khoá — lên"},
-                {Type: string(project.TransWipeDown), Name: "Trượt khoá — xuống"},
-                {Type: string(project.TransSlideLeft), Name: "Trượt khung — sang trái"},
-                {Type: string(project.TransSlideRight), Name: "Trượt khung — sang phải"},
-                {Type: string(project.TransSlideUp), Name: "Trượt khung — lên"},
-                {Type: string(project.TransSlideDown), Name: "Trượt khung — xuống"},
-                {Type: string(project.TransPushLeft), Name: "Đẩy — sang trái"},
-                {Type: string(project.TransPushRight), Name: "Đẩy — sang phải"},
-                {Type: string(project.TransPushUp), Name: "Đẩy — lên"},
-                {Type: string(project.TransPushDown), Name: "Đẩy — xuống"},
-                {Type: string(project.TransIrisOpen), Name: "Mống mở (Iris mở)"},
-                {Type: string(project.TransIrisClose), Name: "Mống đóng (Iris đóng)"},
-        }
-        return list
+	return transitions.GetAllTransitions()
 }
 
 // SetTransition đặt/xoá chuyển cảnh sau afterClipID. typeName "none" = xoá.
@@ -1046,16 +1027,10 @@ func cleanTransitions(doc *project.Document) []*project.Transition {
 
 // parseTransition map chuỗi type sang project.TransitionType.
 func parseTransition(s string) (project.TransitionType, bool) {
-        t := project.TransitionType(s)
-        switch t {
-        case project.TransCrossfade, project.TransDissolve, project.TransFadeThroughBlk,
-                project.TransWipeLeft, project.TransWipeRight, project.TransWipeUp, project.TransWipeDown,
-                project.TransSlideLeft, project.TransSlideRight, project.TransSlideUp, project.TransSlideDown,
-                project.TransPushLeft, project.TransPushRight, project.TransPushUp, project.TransPushDown,
-                project.TransIrisOpen, project.TransIrisClose:
-                return t, true
-        }
-        return "", false
+	if transitions.IsValid(s) {
+		return project.TransitionType(s), true
+	}
+	return "", false
 }
 
 // ---------------------------------------------------------------------------
