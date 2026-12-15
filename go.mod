@@ -1,6 +1,6 @@
 module vkseditorpro
 
-go 1.27.1
+go 1.2.1
 
 require (
 	github.com/mowshon/moviego/v2 v2.0.0
