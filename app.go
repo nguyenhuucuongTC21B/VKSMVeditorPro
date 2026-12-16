@@ -26,6 +26,7 @@ import (
         "vkseditorpro/internal/ffmpegbin"
         "vkseditorpro/internal/media"
         "vkseditorpro/internal/project"
+	    "vkseditorpro/internal/transitions"
 )
 
 // App là cầu nối giữa giao diện (WebView) và backend Go.
