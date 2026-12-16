@@ -960,29 +960,14 @@ type TransInfo struct {
         Name string `json:"name"`
 }
 
-// ListTransitions trả danh sách chuyển cảnh hỗ trợ (tiếng Việt).
+// ListTransitions trả danh sách 62 chuyển cảnh hỗ trợ (tiếng Việt).
 func (a *App) ListTransitions() []TransInfo {
-        list := []TransInfo{
-                {Type: "none", Name: "— Không có —"},
-                {Type: string(project.TransCrossfade), Name: "Hòa mềm (Crossfade)"},
-                {Type: string(project.TransDissolve), Name: "Tan biến (Dissolve)"},
-                {Type: string(project.TransFadeThroughBlk), Name: "Qua đen (Fade qua đen)"},
-                {Type: string(project.TransWipeLeft), Name: "Trượt khoá — sang trái"},
-                {Type: string(project.TransWipeRight), Name: "Trượt khoá — sang phải"},
-                {Type: string(project.TransWipeUp), Name: "Trượt khoá — lên"},
-                {Type: string(project.TransWipeDown), Name: "Trượt khoá — xuống"},
-                {Type: string(project.TransSlideLeft), Name: "Trượt khung — sang trái"},
-                {Type: string(project.TransSlideRight), Name: "Trượt khung — sang phải"},
-                {Type: string(project.TransSlideUp), Name: "Trượt khung — lên"},
-                {Type: string(project.TransSlideDown), Name: "Trượt khung — xuống"},
-                {Type: string(project.TransPushLeft), Name: "Đẩy — sang trái"},
-                {Type: string(project.TransPushRight), Name: "Đẩy — sang phải"},
-                {Type: string(project.TransPushUp), Name: "Đẩy — lên"},
-                {Type: string(project.TransPushDown), Name: "Đẩy — xuống"},
-                {Type: string(project.TransIrisOpen), Name: "Mống mở (Iris mở)"},
-                {Type: string(project.TransIrisClose), Name: "Mống đóng (Iris đóng)"},
-        }
-        return list
+	all := transitions.GetAllTransitions()
+	list := make([]TransInfo, 0, len(all))
+	for _, t := range all {
+		list = append(list, TransInfo{Type: t.Type, Name: t.Name})
+	}
+	return list
 }
 
 // SetTransition đặt/xoá chuyển cảnh sau afterClipID. typeName "none" = xoá.
