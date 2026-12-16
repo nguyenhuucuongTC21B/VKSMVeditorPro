@@ -963,7 +963,12 @@ type TransInfo struct {
 
 // ListTransitions trả danh sách 62 chuyển cảnh hỗ trợ (tiếng Việt).
 func (a *App) ListTransitions() []TransInfo {
-	return transitions.GetAllTransitions()
+	all := transitions.GetAllTransitions()
+	list := make([]TransInfo, 0, len(all))
+	for _, t := range all {
+		list = append(list, TransInfo{Type: t.Type, Name: t.Name})
+	}
+	return list
 }
 
 // SetTransition đặt/xoá chuyển cảnh sau afterClipID. typeName "none" = xoá.
