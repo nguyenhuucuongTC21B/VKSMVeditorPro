@@ -259,34 +259,73 @@
     <div id="app" data-wails-drop-target="true">
 
         <!-- ═══════════ THANH CÔNG CỤ ═══════════ -->
-        <header id="toolbar">
-            <div class="brand">
-                <svg width="22" height="22" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#ff5c38"/><path d="M9 6.5v11l9-5.5z" fill="#141417"/></svg>
-                <span>VKSMV<b>editor</b>PRO</span>
-                <button id="btn-copyright" class="btn-copyright" title="Thông tin bản quyền & tác giả">
-                    © Bản quyền
-                </button>
-            </div>
-            <div class="tb-group">
-                <button id="btn-new" class="tb-btn" title="Tạo dự án trắng">📄 Mới</button>
-                <button id="btn-open" class="tb-btn" title="Mở dự án .vksproj">📂 Mở</button>
-                <button id="btn-save" class="tb-btn" title="Lưu dự án">💾 Lưu</button>
-            </div>
-            <div class="tb-sep"></div>
+        <!-- ═══════════ THANH CÔNG CỤ — 5 nhóm khoa học ═══════════ -->
+<header id="toolbar">
+    <div class="brand">
+        <svg width="22" height="22" viewBox="0 0 24 24">
+            <rect width="24" height="24" rx="6" fill="#4a7dff"/>
+            <path d="M9 6.5v11l9-5.5z" fill="#0e1116"/>
+        </svg>
+        <span>VKSMV<b>editor</b>PRO</span>
+        <button id="btn-copyright" class="btn-copyright" title="Thông tin bản quyền & tác giả">© Bản quyền</button>
+    </div>
+
+    <!-- Nhóm 1: TỆP -->
+    <div class="tb-group">
+        <span class="tb-label">Tệp</span>
+        <div class="tb-btns">
+            <button id="btn-new" class="tb-btn" title="Tạo dự án trắng">📄 Mới</button>
+            <button id="btn-open" class="tb-btn" title="Mở dự án .vksproj">📂 Mở</button>
+            <button id="btn-save" class="tb-btn" title="Lưu dự án">💾 Lưu</button>
+        </div>
+    </div>
+
+    <div class="tb-sep"></div>
+
+    <!-- Nhóm 2: TƯ LIỆU -->
+    <div class="tb-group">
+        <span class="tb-label">Tư liệu</span>
+        <div class="tb-btns">
             <button id="btn-import" class="tb-btn accent" title="Nhập video / ảnh / âm thanh">＋ Nhập tư liệu</button>
-            <div class="tb-sep"></div>
+        </div>
+    </div>
+
+    <div class="tb-sep"></div>
+
+    <!-- Nhóm 3: SÁNG TẠO -->
+    <div class="tb-group">
+        <span class="tb-label">Sáng tạo</span>
+        <div class="tb-btns">
             <button id="btn-overlays" class="tb-btn" title="Lớp phủ: chữ động, hình vẽ, video PiP + tách nền xanh">🪄 Lớp phủ</button>
             <button id="btn-trans" class="tb-btn" title="Thư viện hiệu ứng chuyển cảnh giữa 2 clip: hòa mềm, tan biến, trượt, đẩy, mống…">🎬 Chuyển cảnh</button>
             <button id="btn-subs" class="tb-btn" title="Phụ đề SRT + AI">💬 Phụ đề</button>
             <button id="btn-tools" class="tb-btn" title="TTS, cắt nhanh, QC, AI, proxy…">🧰 Công cụ</button>
-            <div class="tb-sep"></div>
+        </div>
+    </div>
+
+    <div class="tb-sep"></div>
+
+    <!-- Nhóm 4: KẾT XUẤT -->
+    <div class="tb-group">
+        <span class="tb-label">Kết xuất</span>
+        <div class="tb-btns">
             <button id="btn-preview" class="tb-btn" title="Render nhanh bản xem trước 540p">▶ Xem trước</button>
-            <div class="tb-flex"></div>
-            <span id="job-status" class="job-status"></span>
+            <button id="btn-export" class="tb-btn export" title="Xuất video thành phẩm">⬇ Xuất video</button>
+        </div>
+    </div>
+
+    <div class="tb-flex"></div>
+    <span id="job-status" class="job-status"></span>
+
+    <!-- Nhóm 5: HỆ THỐNG -->
+    <div class="tb-group">
+        <span class="tb-label">Hệ thống</span>
+        <div class="tb-btns">
             <button id="btn-keys" class="tb-btn ghost" title="Bảng phím tắt (?)">⌨ Phím tắt</button>
             <button id="btn-selftest" class="tb-btn ghost" title="Kiểm tra engine dựng video">🩺 Tự kiểm tra</button>
-            <button id="btn-export" class="tb-btn export" title="Xuất video thành phẩm">⬇ Xuất video</button>
-        </header>
+        </div>
+    </div>
+</header>
 
         <!-- ═══════════ KHU VỰC CHÍNH ═══════════ -->
         <main id="main">
